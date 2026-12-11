@@ -19,7 +19,7 @@ header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(
 .money{display:flex;align-items:center;gap:7px;background:var(--k);padding:7px 10px;border:2px solid var(--y);color:var(--y)}
 .coin{width:12px;height:12px;background:var(--y);box-shadow:inset -2px -2px 0 var(--o),inset 2px 2px 0 #fff3c4;flex:none}
 header .title{flex:1;font-weight:800;text-align:center;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ibtn{background:var(--dk);color:var(--w);border:2px solid var(--dg);padding:7px 9px;font-size:12px;min-height:34px}
+.ibtn{background:var(--dk);color:var(--w);border:2px solid var(--dg);padding:7px 8px;font-size:12px;min-height:34px;white-space:nowrap;flex:none}
 main{padding:10px 12px}
 .view{display:none}.view.on{display:block}
 .ponds{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
@@ -111,7 +111,8 @@ nav .dot{position:absolute;top:8px;right:22%;min-width:16px;height:16px;padding:
 <header>
  <div class="money"><span class="coin"></span><span class="num" id="money">0</span></div>
  <div class="title" id="ptitle">像素钓鱼</div>
- <button class="ibtn" id="help" aria-label="玩法说明">玩法</button>
+ <button class="ibtn" id="help" data-t="help">玩法</button>
+ <button class="ibtn" id="lang">EN</button>
  <button class="ibtn" id="snd">音效开</button>
 </header>
 <main>
@@ -120,26 +121,26 @@ nav .dot{position:absolute;top:8px;right:22%;min-width:16px;height:16px;padding:
   <div class="stage" id="stage"><canvas id="scene" width="150" height="100"></canvas><div class="msg" id="msg"></div><div class="hint" id="hint"></div></div>
   <button class="big" id="act">抛竿</button>
   <div class="fight off" id="fight">
-   <div class="lbl"><span>鱼线张力（保持在绿区）</span><span id="fname"></span></div>
+   <div class="lbl"><span data-t="tension">鱼线张力（保持在绿区）</span><span id="fname"></span></div>
    <div class="bar" id="tbar"><div class="zone" id="zone"></div><div class="needle" id="needle"></div></div>
-   <div class="lbl"><span>收线进度</span><span class="num" id="ppct">0%</span></div>
+   <div class="lbl"><span data-t="progress">收线进度</span><span class="num" id="ppct">0%</span></div>
    <div class="bar prog"><div class="fill" id="pfill"></div></div>
   </div>
   <div class="gear">
    <button class="gbtn" id="gRod"></button>
    <button class="gbtn" id="gBait"></button>
   </div>
-  <div class="box"><div class="h"><span>本池鱼种</span><small id="pcount"></small></div><div class="slots" id="slots"></div><div class="tip" id="ptip" style="margin-bottom:0"></div></div>
+  <div class="box"><div class="h"><span data-t="pondFish">本池鱼种</span><small id="pcount"></small></div><div class="slots" id="slots"></div><div class="tip" id="ptip" style="margin-bottom:0"></div></div>
  </section>
  <section class="view" id="v-bag"></section>
  <section class="view" id="v-shop"></section>
  <section class="view" id="v-book"></section>
 </main>
 <nav><div>
- <button data-v="fish" class="on">钓鱼</button>
- <button data-v="bag">鱼篓<span class="dot" id="bagdot" hidden></span></button>
- <button data-v="shop">商店</button>
- <button data-v="book">图鉴</button>
+ <button data-v="fish" class="on" data-t="navFish">钓鱼</button>
+ <button data-v="bag" data-t="navBag">鱼篓<span class="dot" id="bagdot" hidden></span></button>
+ <button data-v="shop" data-t="navShop">商店</button>
+ <button data-v="book" data-t="navBook">图鉴</button>
 </div></nav>
 <div class="modal off" id="modal"><div class="mbox" id="mbox"></div></div>
 <div id="toast"></div>
@@ -148,7 +149,6 @@ nav .dot{position:absolute;top:8px;right:22%;min-width:16px;height:16px;padding:
 {
 const $=s=>document.querySelector(s);
 const P={k:'#1a1c2c',pu:'#5d275d',r:'#b13e53',o:'#ef7d57',y:'#ffcd75',lg:'#a7f070',g:'#38b764',tg:'#257179',nb:'#29366f',b:'#3b5dc9',lb:'#41a6f6',c:'#73eff7',w:'#f4f4f4',gr:'#94b0c2',dg:'#566c86',dk:'#333c57'};
-const RN=['','普通','少见','稀有','史诗','传说'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
 function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647;}
 function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
@@ -213,6 +213,75 @@ const PONDS=[
 {n:'雪山冰湖',sky:['#566c86','#94b0c2','#c8d8e8','#e8f0f8'],sun:{x:112,y:18,r:5,c1:P.w,c2:'#dfe9f2'},far:'#7a90aa',farTop:P.w,snow:46,farBase:56,farAmp:40,near:'#c8d8e8',nearTop:P.w,nearAmp:10,tree:'snowpine',trees:[5,16,28,104,118,132,144],g:'#e0eaf4',lg:P.w,edge:P.gr,wat:{top:'#73c8e8',deep:'#3b7dc9',hl:P.c,hl2:P.w,sh:'#294a8a'},part:'snow',ice:1,seed:13},
 {n:'月光沼泽',sky:[P.k,'#202440',P.nb,'#3a3060'],stars:1,sun:{x:112,y:20,r:7,c1:'#f4f4f4',c2:'#94b0c2'},moon:1,far:'#202438',farTop:'#2c3050',snow:0,farBase:54,farAmp:18,near:'#1a3a3a',nearTop:'#255a4a',nearAmp:10,tree:'dead',trees:[10,26,100,122,140],g:'#1f4a3a',lg:'#2f6a4a',edge:'#123028',wat:{top:'#2a3560',deep:'#161a30',hl:'#566c86',hl2:'#c8d0d8',sh:'#0b0c18'},part:'fly',swamp:1,seed:17},
 {n:'落日海湾',sky:[P.pu,P.r,P.o,P.y],sun:{x:100,y:52,r:9,c1:'#fff3c4',c2:P.y},sea:1,far:'#5d275d',farTop:'#7a3a6a',wat:{top:'#b13e53',deep:P.nb,hl:P.o,hl2:P.y,sh:'#141a40'},part:'gull',seed:21}];
+/* ---------- i18n ---------- */
+const EN_FISH=[
+['Crucian Carp','The most common freshwater fish — every beginner\'s old friend.'],
+['Sharpbelly','Darts around the surface in schools and grabs food fast.'],
+['Stone Moroko','Tiny, with speckles like ears of wheat.'],
+['Common Carp','Very strong, with a reddish tail fin.'],
+['Yellow Catfish','Croaks when it leaves the water — mind the spines!'],
+['Koi','The star of the pond. Said to bring good luck.'],
+['Grass Carp','Loves water weeds. The lake\'s most common big fish.'],
+['Bream','Flat and wide, like a big leaf.'],
+['Topmouth Culter','Its upturned mouth ambushes small fish at the surface.'],
+['Mandarin Fish','Spotted like a leopard and famously delicious.'],
+['Maple Koi','Scales like autumn maple leaves. Only found in Maple Lake.'],
+['Golden Carp','Legend says it becomes a dragon if it leaps the Dragon Gate.'],
+['Icefish','Clear as glass, like a thread of ice.'],
+['Rainbow Trout','Wears a rainbow-colored stripe down its side.'],
+['Lenok','Lives only in cold, clean water.'],
+['Arctic Char','The red-bellied fish of the ice lake, dotted with gold.'],
+['Northern Pike','The wolf of the water — sharp teeth, huge strength.'],
+['Crystal Fish','Clear as an ice sculpture; it steams with cold when landed.'],
+['Loach','Slippery! It wriggles right out of your hands.'],
+['Swamp Eel','Hides in mud burrows by day and hunts at night.'],
+['Snakehead','The fierce black ruler of the marsh.'],
+['Catfish','A whiskered big-mouth that comes alive at night.'],
+['Glowfish','Glows like a firefly.'],
+['Moonshadow Arowana','Appears only on the brightest moonlit nights.'],
+['Yellow Croaker','Golden schools that are easy to catch off the pier.'],
+['Sea Bass','A hunter that patrols the reefs.'],
+['Hairtail','Long, shiny and silver, like a belt.'],
+['Grouper','Lives in reef caves, covered in camo spots.'],
+['Bluefin Tuna','The sports car of the ocean — blazing fast.'],
+['Golden Arowana','The legendary golden dragonfish. Catch it for a year of luck.']];
+const EN_ROD=[['Bamboo Rod','Grandpa\'s old bamboo rod. Light, but not very tough.'],['Wooden Rod','Solid hardwood, far tougher than bamboo.'],['Carbon Rod','Light and springy — the classic upgrade.'],['Alloy Rod','Aerospace alloy that can handle big fish.'],['Golden Rod','Solid gold set with a gem. Said to attract rare fish.'],['Dragonbone Rod','The legendary rod made from dragon bone. Even legends can\'t escape it.']];
+const EN_BAIT=[['Earthworm','Dig them up anywhere — they never run out.'],['Bloodworm','A fish favorite. Bites come faster.'],['Fresh Shrimp','Fresh shrimp meat. Big fish follow the scent.'],['Spoon Lure','A flashy lure that tempts predators.'],['Golden Cicada','A golden cicada lure rare fish can\'t resist.'],['Ambergris Bait','A mysterious scent that draws even legendary fish.']];
+const EN_POND=['Willow Creek','Maple Lake','Snowpeak Lake','Moonlit Marsh','Sunset Bay'];
+const RN_I={zh:['','普通','少见','稀有','史诗','传说'],en:['','Common','Uncommon','Rare','Epic','Legendary']};
+let LANG='zh';
+function bil(o,k,zh,en){const v={zh,en};Object.defineProperty(o,k,{get(){return v[LANG];},configurable:true,enumerable:true});}
+FISH.forEach((f,i)=>{bil(f,'name',f.name,EN_FISH[i][0]);bil(f,'desc',f.desc,EN_FISH[i][1]);});
+RODS.forEach((r,i)=>{bil(r,'n',r.n,EN_ROD[i][0]);bil(r,'d',r.d,EN_ROD[i][1]);});
+BAITS.forEach((b,i)=>{bil(b,'n',b.n,EN_BAIT[i][0]);bil(b,'d',b.d,EN_BAIT[i][1]);});
+PONDS.forEach((p,i)=>bil(p,'n',p.n,EN_POND[i]));
+const TX={
+title:['像素钓鱼','Pixel Fishing'],help:['玩法','Help'],sndOn:['音效开','SFX on'],sndOff:['音效关','SFX off'],langBtn:['EN','中文'],
+tension:['鱼线张力（保持在绿区）','Line tension (keep it green)'],progress:['收线进度','Reel progress'],pondFish:['本池鱼种','Fish in this pond'],
+navFish:['钓鱼','Fish'],navBag:['鱼篓','Creel'],navShop:['商店','Shop'],navBook:['图鉴','Collection'],
+b_idle:['抛竿','Cast'],b_cast:['抛竿中…','Casting…'],b_wait:['等鱼咬钩…（点击收竿）','Waiting… (tap to reel in)'],b_bite:['提竿！','Hook it!'],b_fight:['按住收线','Hold to reel'],b_land:['钓到了！','Got it!'],
+h_idle:['空格 / 点画面也能操作','Space or tap the scene works too'],h_nib:['有鱼在试探…别急','Something\'s nibbling… wait'],h_wait:['浮漂下沉就提竿','Hook when the bobber sinks'],h_bite:['快！','Now!'],h_hold:['松开让张力回落','Let go to ease tension'],h_fight:['按住按钮收线','Hold the button to reel'],
+m_early:['太心急了！鱼被吓跑了','Too eager! You scared it off'],m_reel:['收竿了','Reeled in'],m_slow:['鱼溜走了…提竿慢了一步','It got away… too slow'],m_snap:['啪！鱼线断了','Snap! The line broke'],m_slack:['线太松，鱼挣脱了…','Too slack — it escaped…'],m_baitOut:['鱼饵用完了，换回蚯蚓','Out of bait — back to earthworms'],m_cloud:['已读取云端存档','Cloud save loaded'],
+locked:['锁 · ','Locked · '],rodSub:['鱼竿 · 点击更换','Rod · tap to change'],inf:['无限','Unlimited'],left:['剩 {n} 个','{n} left'],tapChange:['点击更换','tap to change'],
+collected:['已收集 {n}/6','Collected {n}/6'],unknown:['？？？','???'],unknownFish:['未知鱼','Unknown fish'],
+pDone:['本池已集齐！<b>{p}</b> 已解锁','Pond complete! <b>{p}</b> is unlocked'],pAll:['所有池塘都已集齐，你是钓鱼大师！','Every pond complete — you\'re a master angler!'],pNext:['集齐 6 种鱼即可解锁 <b>{p}</b>','Catch all 6 species to unlock <b>{p}</b>'],pLast:['最后一个池塘，集齐它们吧','Final pond — catch them all!'],
+bag:['鱼篓','Creel'],bagN:['{n} 条','{n} fish'],sellAll:['全部卖出 +{v}','Sell all +{v}'],bagTot:['共 {v} 金币','{v} coins total'],sell:['卖出','Sell'],bagEmpty:['鱼篓空空的，去钓几条吧','Your creel is empty — go catch some fish!'],
+inUse:['使用中','In use'],equip:['装备','Equip'],coins:['{v} 金币','{v} coins'],rodStat:['安全区 {z}% · 收线 +{s}%','Safe zone {z}% · Reel +{s}%'],rodRare:[' · 稀有 ×{l}',' · Rare ×{l}'],buy10:['10个 {p}','10 for {p}'],own:['持有 {n}','Own {n}'],baitStat:['咬钩快 {b}% · 稀有鱼 ×{r}','Bites {b}% faster · Rare ×{r}'],baitFree:['免费 · 无限使用','Free · unlimited'],
+rodsH:['鱼竿','Rods'],rodsSub:['越好的竿，张力安全区越宽、收线越快','Better rods: wider safe zone, faster reeling'],baitsH:['鱼饵','Baits'],baitsSub:['好饵咬钩快、更容易出稀有鱼','Better bait: faster bites, more rare fish'],
+tabFish:['鱼类','Fish'],tabRod:['鱼竿','Rods'],tabBait:['鱼饵','Baits'],pLocked:['未解锁','Locked'],owned:['已拥有','Owned'],notOwned:['未拥有','Not owned'],got:['已获得','Obtained'],notGot:['未获得','Not obtained'],
+newB:['新发现','New!'],recB:['新纪录','Record!'],size:['尺寸','Size'],value:['价值','Value'],keep:['放进鱼篓','Keep'],sellNow:['直接卖 +{v}','Sell +{v}'],
+unlockT:['新池塘解锁！','New pond unlocked!'],unlockB:['你集齐了「{a}」的全部鱼种<br><b style="color:var(--y)">{b}</b> 现在可以去钓了','You caught every species in {a}.<br><b style="color:var(--y)">{b}</b> is now open.'],stay:['留在这里','Stay here'],go:['马上前往','Go now'],
+tutT:['怎么玩','How to play'],
+tutB:['<b>1. 抛竿</b>：点大按钮（电脑可按空格，也可以直接点画面）。<br><b>2. 等咬钩</b>：浮漂轻轻抖是鱼在试探，这时别动；浮漂沉下去、小人头上冒出 <b>!</b> 时马上点<b>提竿</b>。<br><b>3. 遛鱼</b>：提竿后<b>按住</b>按钮不放就是收线，张力会上升；松开会回落。让白色指针一直待在<b>绿色区</b>，进度条满了就钓上来。张力爆表会断线，太松鱼会跑。<br><b>4. 卖鱼升级</b>：在鱼篓卖鱼换金币，到商店买更好的鱼竿（绿区更宽）和鱼饵（更快咬钩、更多稀有鱼）。<br><b>5. 解锁池塘</b>：集齐一个池塘的 6 种鱼，就会解锁下一个池塘，一共 5 个。',
+ '<b>1. Cast</b>: tap the big button (on desktop, press Space or click the scene).<br><b>2. Wait for a bite</b>: small twitches mean a fish is testing the bait — don\'t move. When the bobber sinks and a <b>!</b> pops up, tap <b>Hook it!</b> right away.<br><b>3. Reel in</b>: after hooking, keep <b>holding</b> the button to reel. Tension rises while you hold and falls when you let go. Keep the white needle in the <b>green zone</b> until the progress bar fills. Too much tension snaps the line; too little and the fish escapes.<br><b>4. Sell and upgrade</b>: sell fish from your creel, then buy better rods (wider green zone) and baits (faster bites, more rare fish) in the shop.<br><b>5. Unlock ponds</b>: catch all 6 species in a pond to unlock the next one. There are 5 in all.'],
+tutSave:['进度会自动保存。','Progress saves automatically.'],tutGo:['开始钓鱼','Start fishing'],
+foundIn:['出没于「{p}」，还没钓到过。','Found in {p}. Not caught yet.'],rareHint:['<br>稀有度很高，试试好一点的鱼饵。','<br>Very rare — try better bait.'],ok:['好的','OK'],close:['关闭','Close'],
+kOrigin:['产地','Pond'],kLen:['体长','Length'],kBest:['最大纪录','Record'],kTimes:['钓到次数','Caught'],vTimes:['{n} 次','{n} times'],kRef:['参考价','Price'],vRef:['{a}–{b} 金币','{a}–{b} coins'],
+kZone:['张力安全区','Safe zone'],kSpeed:['收线速度','Reel speed'],kLuck:['稀有加成','Rare bonus'],kPrice:['价格','Price'],starter:['初始自带','Starter rod'],
+kBite:['咬钩速度','Bite speed'],vFaster:['快 {n}%','{n}% faster'],vNormal:['普通','Normal'],kRare:['稀有鱼概率','Rare chance'],vPack:['10 个 {p} 金币','10 for {p} coins'],vFree:['免费','Free'],
+chRod:['换鱼竿','Change rod'],chBait:['换鱼饵','Change bait'],toShop:['去商店','Go to shop'],zoneShort:['安全区 {z}%','Safe zone {z}%'],
+needPond:['集齐「{p}」全部 6 种鱼后解锁','Catch all 6 species in {p} to unlock'],fighting:['正在遛鱼呢，先把这条钓上来','You\'re reeling one in — land it first'],sold:['卖出 {n} 条，+{v} 金币','Sold {n} fish, +{v} coins'],boughtRod:['买到了 {r}，已装备','Bought {r} and equipped it'],equipped:['换上了 {x}','Equipped {x}'],boughtBait:['买了 10 个{b}','Bought 10 {b}']};
+function tr(k,o){let s=(TX[k]||[k,k])[LANG==='en'?1:0];if(o)for(const q in o)s=s.split('{'+q+'}').join(o[q]);return s;}
 const PRICE=[0,10,28,90,350,1400],PMULT=[1,1.8,3,5,8],WEIGHT=[0,50,30,14,5,1.6];
 const SPR={
  pine:{r:["...g...","..ggg..",".gGggg.","..gGg..",".ggGgg.","gggggGg","...t...","...t..."]},
@@ -224,14 +293,14 @@ const SPR={
 
 /* ---------- save ---------- */
 const KEY='pixfish-save-v1';
-const DEF=()=>({money:0,rods:[1,0,0,0,0,0],rod:0,baits:[-1,0,0,0,0,0],bait:0,unl:1,pond:0,book:{},bag:[],snd:1,tut:0,ts:0});
+const DEF=()=>({money:0,rods:[1,0,0,0,0,0],rod:0,baits:[-1,0,0,0,0,0],bait:0,unl:1,pond:0,book:{},bag:[],snd:1,tut:0,lang:'',ts:0});
 function sanitize(o){const d=DEF();if(!o||typeof o!=='object')return d;const n=v=>typeof v==='number'&&isFinite(v)?v:0;
  d.money=Math.max(0,n(o.money));if(Array.isArray(o.rods))d.rods=d.rods.map((v,i)=>i===0?1:(o.rods[i]?1:0));d.rod=clamp(n(o.rod)|0,0,5);if(!d.rods[d.rod])d.rod=0;
  if(Array.isArray(o.baits))d.baits=d.baits.map((v,i)=>i===0?-1:Math.max(0,n(o.baits[i])|0));d.bait=clamp(n(o.bait)|0,0,5);if(d.bait&&!d.baits[d.bait])d.bait=0;
  d.unl=clamp(n(o.unl)|0,1,5);d.pond=clamp(n(o.pond)|0,0,d.unl-1);
  if(o.book&&typeof o.book==='object')for(const k in o.book){const i=+k;if(FISH[i]&&o.book[k])d.book[i]={n:Math.max(1,n(o.book[k].n)|0),best:n(o.book[k].best)};}
  if(Array.isArray(o.bag))d.bag=o.bag.filter(b=>b&&FISH[b.id|0]).slice(0,2000).map(b=>({id:b.id|0,size:n(b.size),price:Math.max(0,n(b.price)|0)}));
- d.snd=o.snd===0?0:1;d.tut=o.tut?1:0;d.ts=n(o.ts);return d;}
+ d.snd=o.snd===0?0:1;d.lang=(o.lang==='en'||o.lang==='zh')?o.lang:'';d.tut=o.tut?1:0;d.ts=n(o.ts);return d;}
 let S=DEF();try{S=sanitize(JSON.parse(localStorage.getItem(KEY)));}catch(e){}
 let cloud=null,cTimer=null,cBusy=false,cDirty=false;
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(cloud){cDirty=true;clearTimeout(cTimer);cTimer=setTimeout(flush,2500);}}
@@ -312,10 +381,10 @@ function cast(){const p=pd();G.st='cast';G.t=0;G.tgt=p.sea?{x:62+Math.random()*8
  const b=BAITS[S.bait];G.wait=(2.5+Math.random()*5)*b.bite;G.nibs=[];const n=Math.floor(Math.random()*3);for(let i=0;i<n;i++)G.nibs.push(G.wait*(.3+Math.random()*.6));
  G.shadow={x:clamp(G.tgt.x+(Math.random()<.5?-35:35),40,146),y:clamp(G.tgt.y+6,70,97)};sfx('cast');setMsg('');setBtn();}
 function bite(){G.fish=pickFish();G.st='bite';G.t=0;G.win=.85+RODS[S.rod].tier*.07;splash(G.tgt.x,G.tgt.y,8);sfx('bite');setBtn();}
-function hook(){const f=G.fish;if(S.bait>0){S.baits[S.bait]--;if(S.baits[S.bait]<=0){S.baits[S.bait]=0;S.bait=0;toast('鱼饵用完了，换回蚯蚓');}renderGear();save();}
+function hook(){const f=G.fish;if(S.bait>0){S.baits[S.bait]--;if(S.baits[S.bait]<=0){S.baits[S.bait]=0;S.bait=0;toast(tr('m_baitOut'));}renderGear();save();}
  const sr=Math.pow(Math.random(),1.6);G.size=Math.round((f.min+(f.max-f.min)*sr)*10)/10;const rd=RODS[S.rod];
  G.str=clamp([0,.12,.3,.48,.66,.86][f.r]+f.pond*.05+sr*.1-rd.tier*.08,.05,1);G.st='fight';G.t=0;G.T=30;G.Pg=0;G.hold=false;G.burst=false;G.bt=.7;G.low=0;G.tick=0;
- $('#fight').classList.remove('off');$('#fname').textContent=S.book[f.id]?f.name:'？？？';sfx('hook');setBtn();}
+ $('#fight').classList.remove('off');$('#fname').textContent=S.book[f.id]?f.name:tr('unknown');sfx('hook');setBtn();}
 function lose(m){G.st='lost';G.t=0;$('#fight').classList.add('off');setMsg(m);sfx('snap');setBtn();}
 function fightUpdate(dt){const rd=RODS[S.rod],s=G.str;G.t+=dt;
  G.bt-=dt;if(G.bt<=0){G.burst=!G.burst;G.bt=G.burst?(.5+Math.random()*.9)*(.7+s*.6):(.6+Math.random()*1.3)*(1.2-s*.5);if(G.burst)splash(bobPos()[0],bobPos()[1],5);}
@@ -325,8 +394,8 @@ function fightUpdate(dt){const rd=RODS[S.rod],s=G.str;G.t+=dt;
  if(G.T>=lo&&G.T<=hi)G.Pg+=(15+rd.tier*4)*(1.15-s*.6)*dt;else G.Pg-=(G.T<lo?4:2)*dt;G.Pg=clamp(G.Pg,0,100);
  $('#zone').style.left=lo+'%';$('#zone').style.width=zw+'%';$('#needle').style.left=G.T+'%';$('#pfill').style.width=G.Pg+'%';$('#ppct').textContent=Math.floor(G.Pg)+'%';$('#tbar').classList.toggle('danger',G.T>86);
  if(G.hold){G.tick-=dt;if(G.tick<=0){G.tick=.13;sfx('reel');}}
- if(G.T>=100){lose('啪！鱼线断了');return;}
- if(G.T<=2){G.low+=dt;if(G.low>1.6){lose('线太松，鱼挣脱了…');return;}}else G.low=0;
+ if(G.T>=100){lose(tr('m_snap'));return;}
+ if(G.T<=2){G.low+=dt;if(G.low>1.6){lose(tr('m_slack'));return;}}else G.low=0;
  if(G.Pg>=100){G.st='land';G.t=0;G.landFrom=bobPos();$('#fight').classList.add('off');splash(G.landFrom[0],G.landFrom[1],10);sfx('catch');recordCatch();setBtn();}}
 function bobPos(){return[G.tgt.x+(64-G.tgt.x)*G.Pg/100*.55+Math.sin(T*9)*(G.burst?2:.6),G.tgt.y+(72-G.tgt.y)*G.Pg/100*.4];}
 function recordCatch(){const f=G.fish,sr=(G.size-f.min)/(f.max-f.min||1);const price=Math.round(PRICE[f.r]*PMULT[f.pond]*(.75+.5*sr));
@@ -336,7 +405,7 @@ function recordCatch(){const f=G.fish,sr=(G.size-f.min)/(f.max-f.min||1);const p
 function update(dt){switch(G.st){
  case 'cast':G.t+=dt;if(G.t>=.55){G.st='wait';G.t=0;splash(G.tgt.x,G.tgt.y,5);sfx('plop');setBtn();}break;
  case 'wait':{G.t+=dt;const k=dt*.5;G.shadow.x+=(G.tgt.x+2-G.shadow.x)*k;G.shadow.y+=(G.tgt.y+3-G.shadow.y)*k;G.nib=0;for(const n of G.nibs)if(G.t>n&&G.t<n+.3)G.nib=1;if(G.nib&&!G.lastNib)sfx('nib');G.lastNib=G.nib;if(G.t>=G.wait)bite();break;}
- case 'bite':G.t+=dt;if(G.t>G.win){G.st='idle';setMsg('鱼溜走了…提竿慢了一步');sfx('miss');setBtn();}break;
+ case 'bite':G.t+=dt;if(G.t>G.win){G.st='idle';setMsg(tr('m_slow'));sfx('miss');setBtn();}break;
  case 'fight':fightUpdate(dt);break;
  case 'land':G.t+=dt;if(G.t>1){G.st='idle';setBtn();showCatch();}break;
  case 'lost':G.t+=dt;if(G.t>.6){G.st='idle';setBtn();}break;}}
@@ -378,10 +447,10 @@ function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
 let view='fish',msgT=null;
 function setMsg(m){const el=$('#msg');clearTimeout(msgT);if(!m){el.innerHTML='';return;}el.innerHTML='<span></span>';el.firstChild.textContent=m;msgT=setTimeout(()=>{el.innerHTML='';},2200);}
 function toast(m){const d=document.createElement('div');d.textContent=m;$('#toast').appendChild(d);setTimeout(()=>d.remove(),2500);}
-function setBtn(){const b=$('#act');const L={idle:['抛竿',''],cast:['抛竿中…','wait'],wait:['等鱼咬钩…（点击收竿）','wait'],bite:['提竿！','hot'],fight:['按住收线','warn'],land:['钓到了！',''],lost:['…','wait']}[G.st];b.textContent=L[0];b.className='big'+(L[1]?' '+L[1]:'')+(G.hold&&G.st==='fight'?' held':'');
- $('#hint').textContent={idle:'空格 / 点画面也能操作',wait:G.nib?'有鱼在试探…别急':'浮漂下沉就提竿',bite:'快！',fight:G.hold?'松开让张力回落':'按住按钮收线'}[G.st]||'';}
+function setBtn(){const b=$('#act');const L={idle:[tr('b_idle'),''],cast:[tr('b_cast'),'wait'],wait:[tr('b_wait'),'wait'],bite:[tr('b_bite'),'hot'],fight:[tr('b_fight'),'warn'],land:[tr('b_land'),''],lost:['…','wait']}[G.st];b.textContent=L[0];b.className='big'+(L[1]?' '+L[1]:'')+(G.hold&&G.st==='fight'?' held':'');
+ $('#hint').textContent={idle:tr('h_idle'),wait:G.nib?tr('h_nib'):tr('h_wait'),bite:tr('h_bite'),fight:G.hold?tr('h_hold'):tr('h_fight')}[G.st]||'';}
 function press(d){if(!$('#modal').classList.contains('off'))return;
- if(d){if(G.st==='idle')cast();else if(G.st==='wait'){if(G.nib){setMsg('太心急了！鱼被吓跑了');sfx('miss');}else setMsg('收竿了');G.st='idle';setBtn();}else if(G.st==='bite'){hook();G.hold=true;setBtn();}else if(G.st==='fight'){G.hold=true;setBtn();}}
+ if(d){if(G.st==='idle')cast();else if(G.st==='wait'){if(G.nib){setMsg(tr('m_early'));sfx('miss');}else setMsg(tr('m_reel'));G.st='idle';setBtn();}else if(G.st==='bite'){hook();G.hold=true;setBtn();}else if(G.st==='fight'){G.hold=true;setBtn();}}
  else if(G.st==='fight'&&G.hold){G.hold=false;setBtn();}}
 const act=$('#act');
 act.addEventListener('pointerdown',e=>{e.preventDefault();try{act.setPointerCapture(e.pointerId);}catch(_){}press(true);});
@@ -396,65 +465,68 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&view==='fish'){e.pr
 document.addEventListener('keyup',e=>{if(e.code==='Space')press(false);});
 window.addEventListener('blur',()=>press(false));
 
-function renderTop(){$('#money').textContent=S.money.toLocaleString();$('#ptitle').textContent=pd().n;$('#snd').textContent=S.snd?'音效开':'音效关';const n=S.bag.length;const d=$('#bagdot');d.hidden=!n;d.textContent=n>99?'99+':n;}
-function renderPonds(){$('#ponds').innerHTML=PONDS.map((p,i)=>`<button class="pchip${i===S.pond?' on':''}${i>=S.unl?' lock':''}" data-p="${i}">${i>=S.unl?'锁 · ':''}${p.n}</button>`).join('');}
+function applyStatic(){document.documentElement.lang=LANG==='en'?'en':'zh';document.title=tr('title');document.querySelectorAll('[data-t]').forEach(el=>{el.firstChild.nodeValue=tr(el.dataset.t);});$('#help').setAttribute('aria-label',tr('tutT'));$('#lang').textContent=tr('langBtn');}
+function renderTop(){$('#money').textContent=S.money.toLocaleString();$('#ptitle').textContent=pd().n;$('#snd').textContent=S.snd?tr('sndOn'):tr('sndOff');const n=S.bag.length;const d=$('#bagdot');d.hidden=!n;d.textContent=n>99?'99+':n;}
+function renderPonds(){$('#ponds').innerHTML=PONDS.map((p,i)=>`<button class="pchip${i===S.pond?' on':''}${i>=S.unl?' lock':''}" data-p="${i}">${i>=S.unl?tr('locked'):''}${p.n}</button>`).join('');}
+function cntTxt(i){return S.baits[i]<0?tr('inf'):tr('left',{n:S.baits[i]});}
 function renderGear(){const r=RODS[S.rod],b=BAITS[S.bait];
- $('#gRod').innerHTML=`<img class="px" src="${rodImg(S.rod)}" alt=""><span>${r.n}<small>鱼竿 · 点击更换</small></span>`;
- $('#gBait').innerHTML=`<img class="px" src="${baitImg(S.bait)}" alt=""><span>${b.n}<small>${S.baits[S.bait]<0?'无限':'剩 '+S.baits[S.bait]+' 个'} · 点击更换</small></span>`;}
+ $('#gRod').innerHTML=`<img class="px" src="${rodImg(S.rod)}" alt=""><span>${r.n}<small>${tr('rodSub')}</small></span>`;
+ $('#gBait').innerHTML=`<img class="px" src="${baitImg(S.bait)}" alt=""><span>${b.n}<small>${cntTxt(S.bait)} · ${tr('tapChange')}</small></span>`;}
 function renderSlots(){const pool=FISH.filter(f=>f.pond===S.pond);const got=pool.filter(f=>S.book[f.id]).length;
- $('#pcount').textContent=`已收集 ${got}/6`;
- $('#slots').innerHTML=pool.map(f=>`<div class="slot" title="${S.book[f.id]?f.name:'？？？'}"><img class="px" src="${fishImg(f,!S.book[f.id],3)}" alt="${S.book[f.id]?f.name:'未知鱼'}"></div>`).join('');
- const nx=PONDS[S.pond+1];$('#ptip').innerHTML=got===6?(nx?`本池已集齐！<b>${nx.n}</b> 已解锁`:'所有池塘都已集齐，你是钓鱼大师！'):(nx?`集齐 6 种鱼即可解锁 <b>${nx.n}</b>`:'最后一个池塘，集齐它们吧');}
-function renderAll(){renderTop();renderPonds();renderGear();renderSlots();if(view==='bag')renderBag();if(view==='shop')renderShop();if(view==='book')renderBook();}
-function rarHTML(r){return`<span class="r${r}">${RN[r]}</span> <span class="stars">${'★'.repeat(r)}</span>`;}
+ $('#pcount').textContent=tr('collected',{n:got});
+ $('#slots').innerHTML=pool.map(f=>`<div class="slot" title="${S.book[f.id]?f.name:tr('unknown')}"><img class="px" src="${fishImg(f,!S.book[f.id],3)}" alt="${S.book[f.id]?f.name:tr('unknownFish')}"></div>`).join('');
+ const nx=PONDS[S.pond+1];$('#ptip').innerHTML=got===6?(nx?tr('pDone',{p:nx.n}):tr('pAll')):(nx?tr('pNext',{p:nx.n}):tr('pLast'));}
+function renderAll(){applyStatic();renderTop();renderPonds();renderGear();renderSlots();setBtn();if(G.st==='fight')$('#fname').textContent=S.book[G.fish.id]?G.fish.name:tr('unknown');if(view==='bag')renderBag();if(view==='shop')renderShop();if(view==='book')renderBook();}
+function rarHTML(r){return`<span class="r${r}">${RN_I[LANG][r]}</span> <span class="stars">${'★'.repeat(r)}</span>`;}
 
 function renderBag(){const g={};S.bag.forEach(b=>{(g[b.id]=g[b.id]||{n:0,v:0}).n++;g[b.id].v+=b.price;});const ids=Object.keys(g).map(Number).sort((a,b)=>FISH[b].r-FISH[a].r||a-b);const tot=S.bag.reduce((a,b)=>a+b.price,0);
- $('#v-bag').innerHTML=`<div class="box"><div class="h"><span>鱼篓 <small>${S.bag.length} 条</small></span><button class="sbtn" data-a="sellall" ${S.bag.length?'':'disabled'}>全部卖出 +${tot.toLocaleString()}</button></div>
- ${ids.length?ids.map(i=>{const f=FISH[i];return`<div class="row"><img class="px" src="${fishImg(f,false,3)}" alt=""><div class="grow"><b>${f.name} <span class="num" style="font-size:9px">x${g[i].n}</span></b><small>${rarHTML(f.r)} · 共 ${g[i].v.toLocaleString()} 金币</small></div><button class="sbtn" data-a="sell" data-i="${i}">卖出</button></div>`;}).join(''):'<div class="empty">鱼篓空空的，去钓几条吧</div>'}</div>`;}
-function renderShop(){const rodRows=RODS.map((r,i)=>{const own=S.rods[i];const btn=own?(S.rod===i?'<button class="sbtn gh" disabled>使用中</button>':`<button class="sbtn g" data-a="eqrod" data-i="${i}">装备</button>`):`<button class="sbtn" data-a="buyrod" data-i="${i}" ${S.money<r.p?'disabled':''}>${r.p.toLocaleString()} 金币</button>`;
-  return`<div class="row"><img class="px" src="${rodImg(i)}" alt=""><div class="grow"><b>${r.n}</b><small>安全区 ${24+r.tier*5}% · 收线 +${r.tier*25}%${r.luck>1?' · 稀有 ×'+r.luck:''}</small></div>${btn}</div>`;}).join('');
- const baitRows=BAITS.map((b,i)=>{const cnt=S.baits[i];const eq=S.bait===i?'<button class="sbtn gh" disabled>使用中</button>':(cnt!==0?`<button class="sbtn g" data-a="eqbait" data-i="${i}">装备</button>`:'');
-  const buy=i?`<button class="sbtn" data-a="buybait" data-i="${i}" ${S.money<b.p?'disabled':''}>10个 ${b.p.toLocaleString()}</button>`:'';
-  return`<div class="row"><img class="px" src="${baitImg(i)}" alt=""><div class="grow"><b>${b.n} <small style="display:inline">${cnt<0?'无限':'持有 '+cnt}</small></b><small>${i?`咬钩快 ${Math.round((1-b.bite)*100)}% · 稀有鱼 ×${b.rare}`:'免费 · 无限使用'}</small></div><div class="col">${buy}${eq}</div></div>`;}).join('');
- $('#v-shop').innerHTML=`<div class="box"><div class="h"><span>鱼竿</span><small>越好的竿，张力安全区越宽、收线越快</small></div>${rodRows}</div><div class="box"><div class="h"><span>鱼饵</span><small>好饵咬钩快、更容易出稀有鱼</small></div>${baitRows}</div>`;}
+ $('#v-bag').innerHTML=`<div class="box"><div class="h"><span>${tr('bag')} <small>${tr('bagN',{n:S.bag.length})}</small></span><button class="sbtn" data-a="sellall" ${S.bag.length?'':'disabled'}>${tr('sellAll',{v:tot.toLocaleString()})}</button></div>
+ ${ids.length?ids.map(i=>{const f=FISH[i];return`<div class="row"><img class="px" src="${fishImg(f,false,3)}" alt=""><div class="grow"><b>${f.name} <span class="num" style="font-size:9px">x${g[i].n}</span></b><small>${rarHTML(f.r)} · ${tr('bagTot',{v:g[i].v.toLocaleString()})}</small></div><button class="sbtn" data-a="sell" data-i="${i}">${tr('sell')}</button></div>`;}).join(''):`<div class="empty">${tr('bagEmpty')}</div>`}</div>`;}
+function rodStat(r){return tr('rodStat',{z:24+r.tier*5,s:r.tier*25})+(r.luck>1?tr('rodRare',{l:r.luck}):'');}
+function renderShop(){const rodRows=RODS.map((r,i)=>{const own=S.rods[i];const btn=own?(S.rod===i?`<button class="sbtn gh" disabled>${tr('inUse')}</button>`:`<button class="sbtn g" data-a="eqrod" data-i="${i}">${tr('equip')}</button>`):`<button class="sbtn" data-a="buyrod" data-i="${i}" ${S.money<r.p?'disabled':''}>${tr('coins',{v:r.p.toLocaleString()})}</button>`;
+  return`<div class="row"><img class="px" src="${rodImg(i)}" alt=""><div class="grow"><b>${r.n}</b><small>${rodStat(r)}</small></div>${btn}</div>`;}).join('');
+ const baitRows=BAITS.map((b,i)=>{const cnt=S.baits[i];const eq=S.bait===i?`<button class="sbtn gh" disabled>${tr('inUse')}</button>`:(cnt!==0?`<button class="sbtn g" data-a="eqbait" data-i="${i}">${tr('equip')}</button>`:'');
+  const buy=i?`<button class="sbtn" data-a="buybait" data-i="${i}" ${S.money<b.p?'disabled':''}>${tr('buy10',{p:b.p.toLocaleString()})}</button>`:'';
+  return`<div class="row"><img class="px" src="${baitImg(i)}" alt=""><div class="grow"><b>${b.n} <small style="display:inline">${cnt<0?tr('inf'):tr('own',{n:cnt})}</small></b><small>${i?tr('baitStat',{b:Math.round((1-b.bite)*100),r:b.rare}):tr('baitFree')}</small></div><div class="col">${buy}${eq}</div></div>`;}).join('');
+ $('#v-shop').innerHTML=`<div class="box"><div class="h"><span>${tr('rodsH')}</span><small>${tr('rodsSub')}</small></div>${rodRows}</div><div class="box"><div class="h"><span>${tr('baitsH')}</span><small>${tr('baitsSub')}</small></div>${baitRows}</div>`;}
 let bookTab='fish';
 function renderBook(){const nf=Object.keys(S.book).length,nr=S.rods.filter(Boolean).length,nb=S.baits.filter((v,i)=>i===0||v>0||everBait[i]).length;
- let h=`<div class="sub"><button class="pchip${bookTab==='fish'?' on':''}" data-bt="fish">鱼类 ${nf}/30</button><button class="pchip${bookTab==='rod'?' on':''}" data-bt="rod">鱼竿 ${nr}/6</button><button class="pchip${bookTab==='bait'?' on':''}" data-bt="bait">鱼饵 ${nb}/6</button></div>`;
+ let h=`<div class="sub"><button class="pchip${bookTab==='fish'?' on':''}" data-bt="fish">${tr('tabFish')} ${nf}/30</button><button class="pchip${bookTab==='rod'?' on':''}" data-bt="rod">${tr('tabRod')} ${nr}/6</button><button class="pchip${bookTab==='bait'?' on':''}" data-bt="bait">${tr('tabBait')} ${nb}/6</button></div>`;
  if(bookTab==='fish'){PONDS.forEach((p,pi)=>{const pool=FISH.filter(f=>f.pond===pi);const got=pool.filter(f=>S.book[f.id]).length;
-  h+=`<div class="ph"><span>${p.n}</span><small>${pi>=S.unl?'未解锁':got+'/6'}</small></div><div class="grid">`+pool.map(f=>{const k=S.book[f.id];return`<button class="cell${k?'':' unk'}" data-a="fdet" data-i="${f.id}"><img class="px" src="${fishImg(f,!k,3)}" alt=""><div class="nm">${k?f.name:'？？？'}</div><div class="stars" style="font-size:10px">${'★'.repeat(f.r)}</div></button>`;}).join('')+'</div>';});}
- else if(bookTab==='rod'){h+='<div class="grid">'+RODS.map((r,i)=>`<button class="cell${S.rods[i]?'':' unk'}" data-a="rdet" data-i="${i}"><img class="px" src="${rodImg(i,!S.rods[i])}" alt=""><div class="nm">${r.n}</div><div style="font-size:11px;color:var(--gr)">${S.rods[i]?'已拥有':'未拥有'}</div></button>`).join('')+'</div>';}
- else{h+='<div class="grid">'+BAITS.map((b,i)=>{const has=i===0||S.baits[i]>0||everBait[i];return`<button class="cell${has?'':' unk'}" data-a="bdet" data-i="${i}"><img class="px" src="${baitImg(i,!has)}" alt=""><div class="nm">${b.n}</div><div style="font-size:11px;color:var(--gr)">${has?'已获得':'未获得'}</div></button>`;}).join('')+'</div>';}
+  h+=`<div class="ph"><span>${p.n}</span><small>${pi>=S.unl?tr('pLocked'):got+'/6'}</small></div><div class="grid">`+pool.map(f=>{const k=S.book[f.id];return`<button class="cell${k?'':' unk'}" data-a="fdet" data-i="${f.id}"><img class="px" src="${fishImg(f,!k,3)}" alt=""><div class="nm">${k?f.name:tr('unknown')}</div><div class="stars" style="font-size:10px">${'★'.repeat(f.r)}</div></button>`;}).join('')+'</div>';});}
+ else if(bookTab==='rod'){h+='<div class="grid">'+RODS.map((r,i)=>`<button class="cell${S.rods[i]?'':' unk'}" data-a="rdet" data-i="${i}"><img class="px" src="${rodImg(i,!S.rods[i])}" alt=""><div class="nm">${r.n}</div><div style="font-size:11px;color:var(--gr)">${S.rods[i]?tr('owned'):tr('notOwned')}</div></button>`).join('')+'</div>';}
+ else{h+='<div class="grid">'+BAITS.map((b,i)=>{const has=i===0||S.baits[i]>0||everBait[i];return`<button class="cell${has?'':' unk'}" data-a="bdet" data-i="${i}"><img class="px" src="${baitImg(i,!has)}" alt=""><div class="nm">${b.n}</div><div style="font-size:11px;color:var(--gr)">${has?tr('got'):tr('notGot')}</div></button>`;}).join('')+'</div>';}
  $('#v-book').innerHTML=h;}
 const everBait=[1,0,0,0,0,0];S.baits.forEach((v,i)=>{if(v>0)everBait[i]=1;});
 try{const eb=JSON.parse(localStorage.getItem(KEY+'-eb'));if(Array.isArray(eb))eb.forEach((v,i)=>{if(v)everBait[i]=1;});}catch(e){}
 
 /* ---------- modals ---------- */
-const md=$('#modal'),mb=$('#mbox');let afterClose=null;
-function modal(h){mb.innerHTML=h;md.classList.remove('off');press(false);}
-function closeM(){md.classList.add('off');const f=afterClose;afterClose=null;if(f)f();}
+const md=$('#modal'),mb=$('#mbox');let afterClose=null,mState=null;
+function modal(h,st){mb.innerHTML=h;md.classList.remove('off');mState=st||null;press(false);}
+function closeM(){md.classList.add('off');mState=null;const f=afterClose;afterClose=null;if(f)f();}
+const closeBtn=()=>`<div class="btns"><button class="sbtn g" data-a="close">${tr('close')}</button></div>`;
 function showCatch(){const r=G.res;if(!r)return;const f=FISH[r.c.id];
- modal(`<div class="art sky"><img class="px" src="${fishImg(f,false,8)}" alt="${f.name}"></div><h3>${f.name}${r.isNew?'<span class="badge">新发现</span>':''}${r.rec?'<span class="badge" style="background:var(--b)">新纪录</span>':''}</h3>
- <div>${rarHTML(f.r)}</div><div class="kv"><span>尺寸</span><span class="num">${r.c.size}cm</span><span>价值</span><span class="num" style="color:var(--y)">${r.c.price}</span></div><p>${f.desc}</p>
- <div class="btns"><button class="sbtn g" data-a="keep">放进鱼篓</button><button class="sbtn" data-a="sellnow">直接卖 +${r.c.price}</button></div>`);
- if(r.unlock!=null){const u=r.unlock;afterClose=()=>{sfx('unlock');modal(`<div class="art" style="background:var(--k)"><img class="px" src="${BG[u]?BG[u].toDataURL():buildBG(u).toDataURL()}" style="width:100%" alt=""></div><h3>新池塘解锁！</h3><p style="text-align:center">你集齐了「${PONDS[u-1].n}」的全部鱼种<br><b style="color:var(--y)">${PONDS[u].n}</b> 现在可以去钓了</p><div class="btns"><button class="sbtn gh" data-a="close">留在这里</button><button class="sbtn g" data-a="goto" data-i="${u}">马上前往</button></div>`);};}}
-function showTut(){modal(`<h3>怎么玩</h3><div class="tip">
- <b>1. 抛竿</b>：点大按钮（电脑可按空格，也可以直接点画面）。<br>
- <b>2. 等咬钩</b>：浮漂轻轻抖是鱼在试探，这时别动；浮漂沉下去、小人头上冒出 <b>!</b> 时马上点<b>提竿</b>。<br>
- <b>3. 遛鱼</b>：<b>按住</b>按钮收线，张力会上升；松开会回落。让白色指针一直待在<b>绿色区</b>，进度条满了就钓上来。张力爆表会断线，太松鱼会跑。<br>
- <b>4. 卖鱼升级</b>：在鱼篓卖鱼换金币，到商店买更好的鱼竿（绿区更宽）和鱼饵（更快咬钩、更多稀有鱼）。<br>
- <b>5. 解锁池塘</b>：集齐一个池塘的 6 种鱼，就会解锁下一个池塘，一共 5 个。</div>
- <p style="font-size:12px">进度会自动保存。</p><div class="btns"><button class="sbtn g" data-a="close">开始钓鱼</button></div>`);}
+ modal(`<div class="art sky"><img class="px" src="${fishImg(f,false,8)}" alt="${f.name}"></div><h3>${f.name}${r.isNew?`<span class="badge">${tr('newB')}</span>`:''}${r.rec?`<span class="badge" style="background:var(--b)">${tr('recB')}</span>`:''}</h3>
+ <div>${rarHTML(f.r)}</div><div class="kv"><span>${tr('size')}</span><span class="num">${r.c.size}cm</span><span>${tr('value')}</span><span class="num" style="color:var(--y)">${r.c.price}</span></div><p>${f.desc}</p>
+ <div class="btns"><button class="sbtn g" data-a="keep">${tr('keep')}</button><button class="sbtn" data-a="sellnow">${tr('sellNow',{v:r.c.price})}</button></div>`,['catch']);
+ if(r.unlock!=null){const u=r.unlock;afterClose=()=>showUnlock(u);}}
+function showUnlock(u){sfx('unlock');modal(`<div class="art" style="background:var(--k)"><img class="px" src="${(BG[u]||buildBG(u)).toDataURL()}" style="width:100%" alt=""></div><h3>${tr('unlockT')}</h3><p style="text-align:center">${tr('unlockB',{a:PONDS[u-1].n,b:PONDS[u].n})}</p><div class="btns"><button class="sbtn gh" data-a="close">${tr('stay')}</button><button class="sbtn g" data-a="goto" data-i="${u}">${tr('go')}</button></div>`,['unlock',u]);}
+function showTut(){modal(`<h3>${tr('tutT')}</h3><div class="tip">${tr('tutB')}</div><p style="font-size:12px">${tr('tutSave')}</p><div class="btns"><button class="sbtn g" data-a="close">${tr('tutGo')}</button></div>`,['tut']);}
 function itemDet(kind,i){if(kind==='f'){const f=FISH[i],k=S.book[i];const sr0=PRICE[f.r]*PMULT[f.pond];
-  if(!k){modal(`<div class="art"><img class="px" src="${fishImg(f,true,8)}" alt=""></div><h3>？？？</h3><div>${rarHTML(f.r)}</div><p style="text-align:center">出没于「${PONDS[f.pond].n}」，还没钓到过。${f.r>=4?'<br>稀有度很高，试试好一点的鱼饵。':''}</p><div class="btns"><button class="sbtn g" data-a="close">好的</button></div>`);return;}
-  modal(`<div class="art sky"><img class="px" src="${fishImg(f,false,8)}" alt="${f.name}"></div><h3>${f.name}</h3><div>${rarHTML(f.r)}</div><p>${f.desc}</p><div class="kv"><span>产地</span><span>${PONDS[f.pond].n}</span><span>体长</span><span>${f.min}–${f.max} cm</span><span>最大纪录</span><span>${k.best} cm</span><span>钓到次数</span><span>${k.n} 次</span><span>参考价</span><span>${Math.round(sr0*.75)}–${Math.round(sr0*1.25)} 金币</span></div><div class="btns"><button class="sbtn g" data-a="close">关闭</button></div>`);}
- else if(kind==='r'){const r=RODS[i];modal(`<div class="art"><img class="px" src="${rodImg(i,!S.rods[i])}" alt=""></div><h3>${r.n}</h3><p>${r.d}</p><div class="kv"><span>张力安全区</span><span>${24+r.tier*5}%</span><span>收线速度</span><span>+${r.tier*25}%</span><span>稀有加成</span><span>×${r.luck}</span><span>价格</span><span>${r.p?r.p.toLocaleString()+' 金币':'初始自带'}</span></div><div class="btns"><button class="sbtn g" data-a="close">关闭</button></div>`);}
- else{const b=BAITS[i];const has=i===0||S.baits[i]>0||everBait[i];modal(`<div class="art"><img class="px" src="${baitImg(i,!has)}" alt=""></div><h3>${b.n}</h3><p>${b.d}</p><div class="kv"><span>咬钩速度</span><span>${i?'快 '+Math.round((1-b.bite)*100)+'%':'普通'}</span><span>稀有鱼概率</span><span>×${b.rare}</span><span>价格</span><span>${b.p?'10 个 '+b.p.toLocaleString()+' 金币':'免费'}</span></div><div class="btns"><button class="sbtn g" data-a="close">关闭</button></div>`);}}
-function pickRod(){modal(`<h3>换鱼竿</h3>`+RODS.map((r,i)=>S.rods[i]?`<div class="row"><img class="px" src="${rodImg(i)}" alt=""><div class="grow" style="text-align:left"><b>${r.n}</b><small>安全区 ${24+r.tier*5}%</small></div>${S.rod===i?'<button class="sbtn gh" disabled>使用中</button>':`<button class="sbtn g" data-a="eqrod" data-i="${i}">装备</button>`}</div>`:'').join('')+`<div class="btns"><button class="sbtn gh" data-a="close">关闭</button><button class="sbtn" data-a="toshop">去商店</button></div>`);}
-function pickBait(){modal(`<h3>换鱼饵</h3>`+BAITS.map((b,i)=>S.baits[i]!==0?`<div class="row"><img class="px" src="${baitImg(i)}" alt=""><div class="grow" style="text-align:left"><b>${b.n}</b><small>${S.baits[i]<0?'无限':'剩 '+S.baits[i]+' 个'}</small></div>${S.bait===i?'<button class="sbtn gh" disabled>使用中</button>':`<button class="sbtn g" data-a="eqbait" data-i="${i}">装备</button>`}</div>`:'').join('')+`<div class="btns"><button class="sbtn gh" data-a="close">关闭</button><button class="sbtn" data-a="toshop">去商店</button></div>`);}
+  if(!k){modal(`<div class="art"><img class="px" src="${fishImg(f,true,8)}" alt=""></div><h3>${tr('unknown')}</h3><div>${rarHTML(f.r)}</div><p style="text-align:center">${tr('foundIn',{p:PONDS[f.pond].n})}${f.r>=4?tr('rareHint'):''}</p><div class="btns"><button class="sbtn g" data-a="close">${tr('ok')}</button></div>`,['det',kind,i]);return;}
+  modal(`<div class="art sky"><img class="px" src="${fishImg(f,false,8)}" alt="${f.name}"></div><h3>${f.name}</h3><div>${rarHTML(f.r)}</div><p>${f.desc}</p><div class="kv"><span>${tr('kOrigin')}</span><span>${PONDS[f.pond].n}</span><span>${tr('kLen')}</span><span>${f.min}–${f.max} cm</span><span>${tr('kBest')}</span><span>${k.best} cm</span><span>${tr('kTimes')}</span><span>${tr('vTimes',{n:k.n})}</span><span>${tr('kRef')}</span><span>${tr('vRef',{a:Math.round(sr0*.75),b:Math.round(sr0*1.25)})}</span></div>${closeBtn()}`,['det',kind,i]);}
+ else if(kind==='r'){const r=RODS[i];modal(`<div class="art"><img class="px" src="${rodImg(i,!S.rods[i])}" alt=""></div><h3>${r.n}</h3><p>${r.d}</p><div class="kv"><span>${tr('kZone')}</span><span>${24+r.tier*5}%</span><span>${tr('kSpeed')}</span><span>+${r.tier*25}%</span><span>${tr('kLuck')}</span><span>×${r.luck}</span><span>${tr('kPrice')}</span><span>${r.p?tr('coins',{v:r.p.toLocaleString()}):tr('starter')}</span></div>${closeBtn()}`,['det',kind,i]);}
+ else{const b=BAITS[i];const has=i===0||S.baits[i]>0||everBait[i];modal(`<div class="art"><img class="px" src="${baitImg(i,!has)}" alt=""></div><h3>${b.n}</h3><p>${b.d}</p><div class="kv"><span>${tr('kBite')}</span><span>${i?tr('vFaster',{n:Math.round((1-b.bite)*100)}):tr('vNormal')}</span><span>${tr('kRare')}</span><span>×${b.rare}</span><span>${tr('kPrice')}</span><span>${b.p?tr('vPack',{p:b.p.toLocaleString()}):tr('vFree')}</span></div>${closeBtn()}`,['det',kind,i]);}}
+const pickFoot=()=>`<div class="btns"><button class="sbtn gh" data-a="close">${tr('close')}</button><button class="sbtn" data-a="toshop">${tr('toShop')}</button></div>`;
+function pickRod(){modal(`<h3>${tr('chRod')}</h3>`+RODS.map((r,i)=>S.rods[i]?`<div class="row"><img class="px" src="${rodImg(i)}" alt=""><div class="grow" style="text-align:left"><b>${r.n}</b><small>${tr('zoneShort',{z:24+r.tier*5})}</small></div>${S.rod===i?`<button class="sbtn gh" disabled>${tr('inUse')}</button>`:`<button class="sbtn g" data-a="eqrod" data-i="${i}">${tr('equip')}</button>`}</div>`:'').join('')+pickFoot(),['pickRod']);}
+function pickBait(){modal(`<h3>${tr('chBait')}</h3>`+BAITS.map((b,i)=>S.baits[i]!==0?`<div class="row"><img class="px" src="${baitImg(i)}" alt=""><div class="grow" style="text-align:left"><b>${b.n}</b><small>${cntTxt(i)}</small></div>${S.bait===i?`<button class="sbtn gh" disabled>${tr('inUse')}</button>`:`<button class="sbtn g" data-a="eqbait" data-i="${i}">${tr('equip')}</button>`}</div>`:'').join('')+pickFoot(),['pickBait']);}
+function rerenderModal(){if(!mState||md.classList.contains('off'))return;const [k,a,b]=mState;const keepAfter=afterClose;
+ if(k==='catch'){showCatch();afterClose=keepAfter;}else if(k==='unlock')showUnlock(a);else if(k==='tut')showTut();else if(k==='det')itemDet(a,b);else if(k==='pickRod')pickRod();else if(k==='pickBait')pickBait();}
 function setView(v){view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='bag')renderBag();if(v==='shop')renderShop();if(v==='book')renderBook();window.scrollTo(0,0);}
-function goPond(i){if(i>=S.unl){toast(`集齐「${PONDS[i-1].n}」全部 6 种鱼后解锁`);return;}if(i===S.pond)return;if(G.st==='fight'||G.st==='land'){toast('正在遛鱼呢，先把这条钓上来');return;}
+function goPond(i){if(i>=S.unl){toast(tr('needPond',{p:PONDS[i-1].n}));return;}if(i===S.pond)return;if(G.st==='fight'||G.st==='land'){toast(tr('fighting'));return;}
  G.st='idle';$('#fight').classList.add('off');S.pond=i;parts=[];drops=[];save();setMsg('');setBtn();renderAll();}
-function sellIds(list){const v=list.reduce((a,b)=>a+b.price,0);S.money+=v;sfx('coin');toast(`卖出 ${list.length} 条，+${v.toLocaleString()} 金币`);save();}
+function sellIds(list){const v=list.reduce((a,b)=>a+b.price,0);S.money+=v;sfx('coin');toast(tr('sold',{n:list.length,v:v.toLocaleString()}));save();}
+function setLang(l){LANG=l==='en'?'en':'zh';S.lang=LANG;save();renderAll();rerenderModal();}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-v],[data-p],[data-bt]');if(!t)return;const a=t.dataset.a,i=+t.dataset.i;
  if(t.dataset.v){setView(t.dataset.v);return;}if(t.dataset.p!=null){goPond(+t.dataset.p);return;}if(t.dataset.bt){bookTab=t.dataset.bt;renderBook();return;}
  switch(a){
@@ -464,20 +536,22 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-v
  case 'goto':closeM();goPond(i);break;
  case 'sellall':{const l=S.bag;S.bag=[];sellIds(l);renderTop();renderBag();break;}
  case 'sell':{const l=S.bag.filter(b=>b.id===i);S.bag=S.bag.filter(b=>b.id!==i);sellIds(l);renderTop();renderBag();break;}
- case 'buyrod':if(S.money>=RODS[i].p&&!S.rods[i]){S.money-=RODS[i].p;S.rods[i]=1;S.rod=i;sfx('buy');toast(`买到了 ${RODS[i].n}，已装备`);save();renderAll();renderShop();}break;
- case 'eqrod':if(S.rods[i]){S.rod=i;save();renderGear();if(view==='shop')renderShop();if(!md.classList.contains('off'))closeM();toast(`换上了 ${RODS[i].n}`);}break;
- case 'buybait':if(S.money>=BAITS[i].p){S.money-=BAITS[i].p;S.baits[i]+=10;everBait[i]=1;try{localStorage.setItem(KEY+'-eb',JSON.stringify(everBait));}catch(_){}sfx('buy');toast(`买了 10 个${BAITS[i].n}`);save();renderAll();renderShop();}break;
- case 'eqbait':if(S.baits[i]!==0){S.bait=i;save();renderGear();if(view==='shop')renderShop();if(!md.classList.contains('off'))closeM();toast(`换上了 ${BAITS[i].n}`);}break;
+ case 'buyrod':if(S.money>=RODS[i].p&&!S.rods[i]){S.money-=RODS[i].p;S.rods[i]=1;S.rod=i;sfx('buy');toast(tr('boughtRod',{r:RODS[i].n}));save();renderAll();renderShop();}break;
+ case 'eqrod':if(S.rods[i]){S.rod=i;save();renderGear();if(view==='shop')renderShop();if(!md.classList.contains('off'))closeM();toast(tr('equipped',{x:RODS[i].n}));}break;
+ case 'buybait':if(S.money>=BAITS[i].p){S.money-=BAITS[i].p;S.baits[i]+=10;everBait[i]=1;try{localStorage.setItem(KEY+'-eb',JSON.stringify(everBait));}catch(_){}sfx('buy');toast(tr('boughtBait',{b:BAITS[i].n}));save();renderAll();renderShop();}break;
+ case 'eqbait':if(S.baits[i]!==0){S.bait=i;save();renderGear();if(view==='shop')renderShop();if(!md.classList.contains('off'))closeM();toast(tr('equipped',{x:BAITS[i].n}));}break;
  case 'toshop':closeM();setView('shop');break;
  case 'fdet':itemDet('f',i);break;case 'rdet':itemDet('r',i);break;case 'bdet':itemDet('b',i);break;}});
 $('#gRod').addEventListener('click',pickRod);$('#gBait').addEventListener('click',pickBait);
 $('#help').addEventListener('click',showTut);
+$('#lang').addEventListener('click',()=>setLang(LANG==='en'?'zh':'en'));
 $('#snd').addEventListener('click',()=>{S.snd=S.snd?0:1;save();renderTop();if(S.snd)sfx('coin');});
 md.addEventListener('click',e=>{if(e.target===md&&!mb.querySelector('[data-a=keep]'))closeM();});
 
+LANG=S.lang||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en');
 renderAll();setBtn();requestAnimationFrame(frame);
 if(!S.tut){S.tut=1;save();showTut();}
-window._pf={G,get S(){return S},FISH,cast,hook,update};
+window._pf={G,get S(){return S},FISH,cast,hook,update,setLang};
 }
 </script>
 </body>
